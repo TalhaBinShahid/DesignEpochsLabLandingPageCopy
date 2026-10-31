@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Automate machine-learning workflows from dataset selection to model export with AI agents, live notebooks, and flexible training options.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
