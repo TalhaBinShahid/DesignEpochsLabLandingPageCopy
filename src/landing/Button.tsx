@@ -1,31 +1,61 @@
-import type { ReactNode } from 'react'
+import { ArrowRight } from '@phosphor-icons/react'
+import { useRef, type MouseEvent, type ReactNode } from 'react'
 
 type Props = {
   href: string
   children: ReactNode
-  variant?: 'ink' | 'line' | 'paper' | 'signal'
+  variant?: 'primary' | 'dark' | 'light' | 'glass'
   size?: 'sm' | 'md'
+  arrow?: boolean
+  icon?: ReactNode
   className?: string
+  onClick?: () => void
 }
 
-function Arrow() {
-  return (
-    <svg viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true">
-      <path d="M1 7h11.5M8 2.5 12.5 7 8 11.5" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  )
-}
+const MAX_PULL = 6
 
-export default function Button({ href, children, variant = 'ink', size = 'md', className = '' }: Props) {
-  const variantClass = variant === 'ink' ? '' : `btn-${variant}`
-  const sizeClass = size === 'sm' ? 'btn-sm' : ''
+/** Pill button with an arrow swap and a slight magnetic pull towards the cursor. */
+export default function Button({
+  href,
+  children,
+  variant = 'primary',
+  size = 'md',
+  arrow = true,
+  icon,
+  className = '',
+  onClick,
+}: Props) {
+  const ref = useRef<HTMLAnchorElement>(null)
+
+  const onMove = (event: MouseEvent<HTMLAnchorElement>) => {
+    const el = ref.current
+    if (!el || !window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return
+    const rect = el.getBoundingClientRect()
+    const dx = ((event.clientX - rect.left) / rect.width - 0.5) * 2
+    const dy = ((event.clientY - rect.top) / rect.height - 0.5) * 2
+    el.style.translate = `${(dx * MAX_PULL).toFixed(1)}px ${(dy * MAX_PULL * 0.6).toFixed(1)}px`
+  }
+  const onLeave = () => {
+    if (ref.current) ref.current.style.translate = ''
+  }
+
   return (
-    <a href={href} className={`btn ${variantClass} ${sizeClass} ${className}`}>
+    <a
+      ref={ref}
+      href={href}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      onClick={onClick}
+      className={`btn btn-${variant} ${size === 'sm' ? 'btn-sm' : ''} ${className}`}
+    >
+      {icon}
       <span>{children}</span>
-      <span className="btn-arrow" aria-hidden="true">
-        <Arrow />
-        <Arrow />
-      </span>
+      {arrow && (
+        <span className="btn-arrow" aria-hidden="true">
+          <ArrowRight size={16} weight="bold" />
+          <ArrowRight size={16} weight="bold" />
+        </span>
+      )}
     </a>
   )
 }

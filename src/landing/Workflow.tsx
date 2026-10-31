@@ -1,132 +1,201 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Broom, ChartLine, ChatCenteredText, Cpu, Cube, Database, Package, Path, SealCheck } from '@phosphor-icons/react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
+import Chip from './Chip'
 import RevealHeading from './RevealHeading'
-import SectionLabel from './SectionLabel'
+import { PHOTOS } from './media'
+import useReducedMotion from './useReducedMotion'
 
 const STEPS = [
-  {
-    n: '01',
-    title: 'Describe',
-    who: 'You',
-    text: 'Write the task in plain English, the way you would brief a colleague.',
-  },
-  {
-    n: '02',
-    title: 'Source',
-    who: 'You or the agent',
-    text: 'Upload a dataset, or let the agent find one on Kaggle or Hugging Face.',
-  },
-  {
-    n: '03',
-    title: 'Clean',
-    who: 'Agent',
-    text: 'The data is cleaned in the notebook, in cells you can read and change.',
-  },
-  {
-    n: '04',
-    title: 'Choose',
-    who: 'Agent',
-    text: 'A model is picked for the task and the data. Approve it, or ask for another.',
-  },
-  {
-    n: '05',
-    title: 'Train',
-    who: 'Agent',
-    text: 'Training code is written and run on the compute you choose, with output streaming live.',
-  },
-  {
-    n: '06',
-    title: 'Evaluate',
-    who: 'Agent',
-    text: 'The result is scored, and every evaluation round is saved.',
-  },
-  {
-    n: '07',
-    title: 'Export',
-    who: 'Agent',
-    text: 'You get the model with preprocess.py, inference.py and requirements.txt.',
-  },
+  { n: '01', icon: ChatCenteredText, title: 'Describe', who: 'You', text: 'Say what to predict, in plain English.' },
+  { n: '02', icon: Database, title: 'Source', who: 'You or agent', text: 'Upload data, or search Kaggle and Hugging Face.' },
+  { n: '03', icon: Broom, title: 'Clean', who: 'Agent', text: 'Fixes the data in cells you can read.' },
+  { n: '04', icon: Cube, title: 'Model', who: 'Agent', text: 'Picks a model. You approve or redirect.' },
+  { n: '05', icon: Cpu, title: 'Train', who: 'Agent', text: 'Writes the code and runs it live.' },
+  { n: '06', icon: ChartLine, title: 'Evaluate', who: 'Agent', text: 'Scores the result and saves every round.' },
+  { n: '07', icon: Package, title: 'Export', who: 'Agent', text: 'Hands back a bundle that runs.' },
 ]
 
+const clamp = (v: number) => Math.min(1, Math.max(0, v))
+
 export default function Workflow() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const barRef = useRef<HTMLSpanElement>(null)
+  const reduced = useReducedMotion()
+  const [pinned, setPinned] = useState(false)
+  const [height, setHeight] = useState<number>()
   const [active, setActive] = useState(0)
-  const listRef = useRef<HTMLOListElement>(null)
+
+  // Pin and scroll sideways on large screens; fall back to a swipeable row otherwise.
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)')
+    const apply = () => setPinned(media.matches && !reduced)
+    apply()
+    media.addEventListener('change', apply)
+    return () => media.removeEventListener('change', apply)
+  }, [reduced])
 
   useEffect(() => {
-    const rows = listRef.current?.querySelectorAll<HTMLElement>('[data-step]')
-    if (!rows) return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.step))
-        }
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    rows.forEach((row) => observer.observe(row))
-    return () => observer.disconnect()
-  }, [])
+    const section = sectionRef.current
+    const track = trackRef.current
+    if (!section || !track) return
+    if (!pinned) {
+      track.style.transform = ''
+      setHeight(undefined)
+      return
+    }
 
-  const current = STEPS[active]
+    let overflow = 0
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const rect = section.getBoundingClientRect()
+      const distance = rect.height - window.innerHeight
+      const p = distance > 0 ? clamp(-rect.top / distance) : 0
+      track.style.transform = `translate3d(${(-p * overflow).toFixed(1)}px, 0, 0)`
+      if (barRef.current) barRef.current.style.transform = `scaleX(${p.toFixed(4)})`
+      setActive(Math.min(STEPS.length - 1, Math.floor(p * STEPS.length)))
+    }
+    const measure = () => {
+      overflow = Math.max(0, track.scrollWidth - window.innerWidth)
+      setHeight(window.innerHeight + overflow * 1.1)
+      update()
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(track)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', measure)
+    return () => {
+      cancelAnimationFrame(raf)
+      observer.disconnect()
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', measure)
+    }
+  }, [pinned])
 
   return (
-    <section id="workflow" aria-labelledby="workflow-title" className="py-28 md:py-40 lg:py-48">
-      <div className="shell grid-12 gap-y-16">
-        <div className="col-span-12 lg:sticky lg:top-32 lg:col-span-5 lg:self-start">
-          <SectionLabel index="02">Workflow</SectionLabel>
-          <RevealHeading
-            id="workflow-title"
-            className="t-h2 t-h2-tight mt-7"
-            parts={['From one sentence', { br: 'lg' }, { em: 'to a saved model.' }]}
-          />
-          <p className="t-body mt-8 max-w-[27rem]" data-reveal>
-            A LangGraph pipeline coordinates a team of agents. Each major step pauses for your approval
-            before the next one starts.
-          </p>
-
-          <div className="mt-16 hidden items-end gap-5 lg:flex" aria-hidden="true">
-            <span
-              key={current.n}
-              className="num-in font-display text-[8.5rem] leading-[0.78] font-light tracking-[-0.05em] tabular-nums"
-            >
-              {current.n}
-            </span>
-            <span className="pb-1 font-mono text-[11px] leading-[1.6] tracking-[0.12em] text-ink-2 uppercase">
-              of 07
-              <br />
-              <span className="text-ink">{current.title}</span>
-            </span>
+    <section
+      id="workflow"
+      ref={sectionRef}
+      aria-labelledby="workflow-title"
+      className="relative bg-subtle"
+      style={pinned && height ? { height } : undefined}
+    >
+      <div className={pinned ? 'sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden' : 'py-24 md:py-32'}>
+        <div className="shell flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <Chip icon={<Path size={15} weight="duotone" />}>Workflow</Chip>
+            <RevealHeading
+              id="workflow-title"
+              className="t-h2 mt-6"
+              parts={['Seven steps.', { br: 'md' }, { muted: 'You sign off.' }]}
+            />
           </div>
+          {pinned && (
+            <div className="w-56 pb-2" aria-hidden="true">
+              <div className="flex items-baseline justify-between font-mono text-[12px] text-ink-3">
+                <span key={active} className="rise-in text-ink">
+                  {STEPS[active].n} {STEPS[active].title}
+                </span>
+                <span>07</span>
+              </div>
+              <span className="mt-3 block h-[2px] overflow-hidden rounded-full bg-mist">
+                <span ref={barRef} className="block h-full origin-left bg-accent" style={{ transform: 'scaleX(0)' }} />
+              </span>
+            </div>
+          )}
         </div>
 
-        <ol ref={listRef} className="col-span-12 lg:col-start-7 lg:col-span-6">
-          {STEPS.map((step, i) => (
-            <li
-              key={step.n}
-              data-step={i}
-              data-active={i === active}
-              className="step relative grid grid-cols-6 gap-x-4 border-t border-line py-8 last:border-b md:gap-x-6 md:py-10"
-              data-reveal
-              style={{ '--d': `${(i % 3) * 60}ms` } as CSSProperties}
-            >
-              <span className="step-n col-span-1 pt-2.5 font-mono text-[12px] text-ink-2 transition-colors duration-500">
-                {step.n}
-              </span>
-              <h3 className="step-title t-h3 col-span-5 transition-transform duration-700 ease-expo md:col-span-2">
-                {step.title}
-              </h3>
-              <div className="col-span-5 col-start-2 mt-4 md:col-span-3 md:col-start-auto md:mt-1">
-                <p className="text-[16px] leading-[1.6] text-ink-2">{step.text}</p>
-                <p className="t-label mt-4 flex items-center gap-2 text-ink-2">
-                  <span
-                    className={`size-1.5 rounded-full ${step.who === 'Agent' ? 'bg-ink' : 'bg-signal'}`}
-                    aria-hidden="true"
-                  />
-                  {step.who}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div
+          className={
+            pinned
+              ? 'mt-12'
+              : 'mt-12 snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-4 [scrollbar-width:none] md:mt-16'
+          }
+        >
+          <div
+            ref={trackRef}
+            className="flex w-max items-stretch px-[max(20px,calc((100vw-1320px)/2+20px))] md:px-[max(32px,calc((100vw-1320px)/2+32px))] lg:px-[max(48px,calc((100vw-1320px)/2+48px))]"
+            style={{ willChange: pinned ? 'transform' : undefined }}
+          >
+            <figure className="relative mr-4 h-[400px] w-[300px] shrink-0 snap-start overflow-hidden rounded-[24px] lg:mr-6 lg:h-[440px] lg:w-[400px]">
+              <img
+                src={PHOTOS.arches.src}
+                srcSet={PHOTOS.arches.srcSet}
+                sizes="400px"
+                alt={PHOTOS.arches.alt}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
+              <figcaption className="absolute inset-x-4 bottom-4 flex items-center gap-2.5 rounded-2xl bg-white/90 px-4 py-3 text-[14px] font-medium text-ink shadow-card backdrop-blur-md">
+                <SealCheck size={18} weight="duotone" className="shrink-0 text-accent" />
+                Each step waits for your approval
+              </figcaption>
+            </figure>
+
+            {STEPS.map((step, i) => {
+              const Icon = step.icon
+              const on = pinned && i === active
+              const yours = step.who !== 'Agent'
+              return (
+                <Fragment key={step.n}>
+                  {i > 0 && (
+                    <div className="hidden w-14 shrink-0 items-center justify-center lg:flex" aria-hidden="true">
+                      <span
+                        className={`grid size-8 place-items-center rounded-full bg-white shadow-card ring-1 transition-colors duration-500 ${
+                          i <= active ? 'text-accent ring-accent-tint' : 'text-ink-3 ring-line'
+                        }`}
+                      >
+                        <SealCheck size={16} weight="fill" />
+                      </span>
+                    </div>
+                  )}
+                  <article
+                    className={`card relative mr-4 flex h-[400px] w-[270px] shrink-0 snap-start flex-col overflow-hidden p-6 transition-[box-shadow,border-color,translate] duration-500 ease-expo lg:mr-0 lg:h-[440px] lg:w-[300px] lg:p-7 ${
+                      on ? '-translate-y-2 border-accent/30 shadow-float' : ''
+                    }`}
+                    style={{ '--d': `${i * 60}ms` } as CSSProperties}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute -right-3 top-16 font-display text-[150px] leading-none font-semibold tracking-[-0.08em] transition-colors duration-500 ${
+                        on ? 'text-accent/[0.07]' : 'text-ink/[0.035]'
+                      }`}
+                    >
+                      {step.n}
+                    </span>
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[12px] text-ink-3">{step.n}</span>
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-[12px] font-medium ${
+                          yours ? 'bg-accent-soft text-accent' : 'bg-subtle text-ink-2'
+                        }`}
+                      >
+                        {step.who}
+                      </span>
+                    </div>
+                    <span
+                      className={`mt-10 grid size-16 place-items-center rounded-[20px] transition-colors duration-500 ${
+                        on ? 'bg-accent text-white' : 'bg-accent-soft text-accent'
+                      }`}
+                    >
+                      <Icon size={30} weight="duotone" />
+                    </span>
+                    <div className="mt-auto">
+                      <h3 className="font-display text-[32px] leading-none font-medium tracking-[-0.04em]">{step.title}</h3>
+                      <p className="mt-3 text-[15px] leading-[1.5] text-ink-2">{step.text}</p>
+                    </div>
+                  </article>
+                </Fragment>
+              )
+            })}
+          </div>
+        </div>
       </div>
     </section>
   )

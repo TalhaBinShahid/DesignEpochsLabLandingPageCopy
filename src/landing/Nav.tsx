@@ -1,3 +1,4 @@
+import { List, X } from '@phosphor-icons/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import Button from './Button'
 import Logo from './Logo'
@@ -5,8 +6,7 @@ import Logo from './Logo'
 export const NAV_LINKS = [
   { href: '#workspace', label: 'Workspace' },
   { href: '#workflow', label: 'Workflow' },
-  { href: '#compute', label: 'Compute' },
-  { href: '#export', label: 'Export' },
+  { href: '#features', label: 'Features' },
   { href: '#pricing', label: 'Pricing' },
 ]
 
@@ -17,7 +17,7 @@ export default function Nav() {
   const firstLinkRef = useRef<HTMLAnchorElement>(null)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    const onScroll = () => setScrolled(window.scrollY > 16)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -46,21 +46,26 @@ export default function Nav() {
   const solid = scrolled || open
 
   return (
-    <header
-      className={`intro-fade fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-500 ${
-        solid ? 'border-line bg-paper/85 backdrop-blur-md' : 'border-transparent'
-      }`}
-    >
-      <div className="shell flex h-16 items-center justify-between md:h-[72px]">
-        <a href="#top" aria-label="EpochsLab, back to top" className="rounded-sm" onClick={() => setOpen(false)}>
+    <header className="intro-fade fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-5">
+      <div
+        className={`mx-auto flex h-14 max-w-[1240px] items-center justify-between rounded-full pr-2 pl-5 transition-[background-color,box-shadow,backdrop-filter] duration-500 ${
+          solid
+            ? 'bg-white/90 shadow-[0_0_0_1px_rgb(11_13_18/0.06),0_12px_32px_-16px_rgb(16_24_40/0.25)] backdrop-blur-xl'
+            : 'bg-transparent'
+        }`}
+      >
+        <a href="#top" aria-label="EpochsLab, back to top" className="rounded-md" onClick={() => setOpen(false)}>
           <Logo />
         </a>
 
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-9 text-[14px]">
+          <ul className="flex items-center gap-1 text-[14px] font-medium">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className="link-u text-ink-2 hover:text-ink">
+                <a
+                  href={link.href}
+                  className="rounded-full px-4 py-2 text-ink-2 transition-colors duration-300 hover:bg-ink/[0.04] hover:text-ink"
+                >
                   {link.label}
                 </a>
               </li>
@@ -68,31 +73,20 @@ export default function Nav() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2">
-          <Button href="#pricing" size="sm" className="hidden sm:inline-flex">
+        <div className="flex items-center gap-1.5">
+          <Button href="#pricing" size="sm" variant="dark" className="hidden sm:inline-flex">
             Start free trial
           </Button>
           <button
             ref={toggleRef}
             type="button"
-            className="relative grid size-11 place-items-center rounded-full lg:hidden"
+            className="grid size-10 place-items-center rounded-full text-ink transition-colors hover:bg-ink/[0.05] lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((value) => !value)}
           >
             <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
-            <span
-              aria-hidden="true"
-              className={`absolute h-px w-5 bg-ink transition-transform duration-500 ease-expo ${
-                open ? 'rotate-45' : '-translate-y-[4px]'
-              }`}
-            />
-            <span
-              aria-hidden="true"
-              className={`absolute h-px w-5 bg-ink transition-transform duration-500 ease-expo ${
-                open ? '-rotate-45' : 'translate-y-[4px]'
-              }`}
-            />
+            {open ? <X size={20} aria-hidden="true" /> : <List size={20} aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -100,33 +94,31 @@ export default function Nav() {
       <div
         id="mobile-menu"
         inert={!open}
-        className={`fixed inset-x-0 top-16 bottom-0 bg-paper transition-[opacity,visibility] duration-500 md:top-[72px] lg:hidden ${
-          open ? 'visible opacity-100' : 'invisible opacity-0'
+        className={`fixed inset-x-3 top-[4.75rem] rounded-3xl border border-line bg-white/95 p-3 shadow-float backdrop-blur-xl transition-[opacity,transform,visibility] duration-500 ease-expo md:inset-x-5 lg:hidden ${
+          open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0'
         }`}
       >
-        <nav aria-label="Mobile" className="shell flex h-full flex-col justify-between pt-10 pb-10">
-          <ul className="space-y-1">
+        <nav aria-label="Mobile">
+          <ul>
             {NAV_LINKS.map((link, i) => (
               <li
                 key={link.href}
-                className={`border-b border-line transition-[opacity,transform] duration-700 ease-expo ${
-                  open ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-                }`}
-                style={{ transitionDelay: open ? `${80 + i * 50}ms` : '0ms' } as CSSProperties}
+                className={`transition-[opacity,transform] duration-700 ease-expo ${open ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
+                style={{ transitionDelay: open ? `${60 + i * 45}ms` : '0ms' } as CSSProperties}
               >
                 <a
                   ref={i === 0 ? firstLinkRef : undefined}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="flex items-baseline justify-between py-4 font-display text-[40px] leading-none tracking-[-0.03em]"
+                  className="flex items-center justify-between rounded-2xl px-4 py-4 font-display text-[26px] font-medium tracking-[-0.03em] hover:bg-subtle"
                 >
                   {link.label}
-                  <span className="font-mono text-[11px] tracking-[0.12em] text-ink-2">0{i + 1}</span>
+                  <span className="font-mono text-[11px] text-ink-3">0{i + 1}</span>
                 </a>
               </li>
             ))}
           </ul>
-          <Button href="#pricing" className="w-full">
+          <Button href="#pricing" className="mt-2 w-full" onClick={() => setOpen(false)}>
             Start free trial
           </Button>
         </nav>

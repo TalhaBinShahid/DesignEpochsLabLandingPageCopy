@@ -1,15 +1,11 @@
+import Bento from './landing/Bento'
 import Closing from './landing/Closing'
-import Compute from './landing/Compute'
-import Export from './landing/Export'
-import Faq from './landing/Faq'
 import Footer from './landing/Footer'
 import Hero from './landing/Hero'
-import Manifesto from './landing/Manifesto'
+import Marquee from './landing/Marquee'
 import Nav from './landing/Nav'
 import Pricing from './landing/Pricing'
-import Recovery from './landing/Recovery'
-import Review from './landing/Review'
-import Stack from './landing/Stack'
+import Statement from './landing/Statement'
 import Workflow from './landing/Workflow'
 import Workspace from './landing/Workspace'
 import useScrollMotion from './landing/useScrollMotion'
@@ -25,16 +21,12 @@ export default function App() {
       <Nav />
       <main id="main">
         <Hero />
-        <Manifesto />
+        <Marquee />
         <Workspace />
         <Workflow />
-        <Review />
-        <Recovery />
-        <Compute />
-        <Export />
-        <Stack />
+        <Bento />
+        <Statement />
         <Pricing />
-        <Faq />
         <Closing />
       </main>
       <Footer />

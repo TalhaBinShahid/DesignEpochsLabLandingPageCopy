@@ -1,100 +1,220 @@
-import type { CSSProperties } from 'react'
+import {
+  ArrowUp,
+  Broom,
+  ChartLine,
+  ChatCenteredText,
+  Cpu,
+  Cube,
+  Database,
+  Package,
+  PlayCircle,
+  Sparkle,
+} from '@phosphor-icons/react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import Button from './Button'
-import Figure from './Figure'
+import Chip from './Chip'
 import RevealHeading from './RevealHeading'
 import { PHOTOS } from './media'
+import useInView from './useInView'
+import useReducedMotion from './useReducedMotion'
 
-/**
- * Annotation pinned to the lowest point of the dune.
- * Positions are measured on the photo for each frame ratio (4:5, 16:10, 12:5).
- */
-function MinLoss() {
+const PIPELINE = [
+  { icon: ChatCenteredText, label: 'Describe' },
+  { icon: Database, label: 'Source' },
+  { icon: Broom, label: 'Clean' },
+  { icon: Cube, label: 'Model' },
+  { icon: Cpu, label: 'Train' },
+  { icon: ChartLine, label: 'Evaluate' },
+  { icon: Package, label: 'Export' },
+]
+
+const PROMPT = 'Predict which customers will churn next quarter'
+const DONE = PIPELINE.length
+
+/** Prompt types itself, then each agent step lights up in turn. Loops while visible. */
+function PipelineDemo() {
+  const [ref, inView] = useInView<HTMLDivElement>({ threshold: 0.35 })
+  const reduced = useReducedMotion()
+  const [typed, setTyped] = useState(0)
+  const [stage, setStage] = useState(-1)
+
+  useEffect(() => {
+    if (reduced) {
+      setTyped(PROMPT.length)
+      setStage(DONE)
+    }
+  }, [reduced])
+
+  useEffect(() => {
+    if (!inView || reduced) return
+    let delay: number
+    let next: () => void
+    if (typed < PROMPT.length) {
+      delay = typed === 0 ? 900 : 32
+      next = () => setTyped((t) => t + 1)
+    } else if (stage < DONE) {
+      delay = stage === -1 ? 500 : 720
+      next = () => setStage((s) => s + 1)
+    } else {
+      delay = 3400
+      next = () => {
+        setTyped(0)
+        setStage(-1)
+      }
+    }
+    const timer = window.setTimeout(next, delay)
+    return () => window.clearTimeout(timer)
+  }, [typed, stage, inView, reduced])
+
+  const progress = Math.max(0, Math.min(1, stage / (PIPELINE.length - 1)))
+  const finished = stage >= DONE
+
   return (
     <div
-      aria-hidden="true"
-      className="minloss absolute top-[var(--my)] left-[var(--mx)] [--mx:45.3%] [--my:56.8%] md:[--mx:47.5%] md:[--my:57.3%] lg:[--my:60.9%]"
+      ref={ref}
+      role="img"
+      aria-label="Example: the prompt 'Predict which customers will churn next quarter' moves through seven agent steps, from Describe to Export."
+      className="absolute inset-x-3 bottom-3 sm:inset-x-6 sm:bottom-6 lg:inset-x-auto lg:bottom-10 lg:left-1/2 lg:w-[780px] lg:-translate-x-1/2"
     >
-      <span className="minloss-line absolute bottom-0 left-0 h-[64px] w-px origin-bottom bg-paper/90 md:h-[92px]" />
-      <span className="minloss-tag absolute bottom-[64px] left-[-1px] flex -translate-y-1 items-center gap-2 rounded-full bg-paper py-1.5 pr-3 pl-2.5 font-mono text-[11px] whitespace-nowrap text-ink shadow-[0_6px_20px_-8px_rgb(20_20_18/0.4)] md:bottom-[92px]">
-        <span className="size-1.5 rounded-full bg-signal" />
-        min(loss)
-      </span>
-      <span className="minloss-ring absolute top-0 left-0 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-paper" />
-      <span className="minloss-dot absolute top-0 left-0 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-paper bg-signal" />
+      <div aria-hidden="true" className="rounded-[22px] bg-white/90 p-2 shadow-float ring-1 ring-black/[0.06] backdrop-blur-xl">
+        <div className="flex items-center gap-3 rounded-2xl bg-subtle/80 py-2 pr-2 pl-3.5">
+          <Sparkle size={18} weight="fill" className="shrink-0 text-accent" />
+          <p className="min-w-0 flex-1 truncate text-left text-[14px] text-ink sm:text-[15px]">
+            {PROMPT.slice(0, typed)}
+            {!finished && <span className="caret" />}
+            {typed === 0 && <span className="text-ink-3">Describe a machine-learning task</span>}
+          </p>
+          <span
+            className={`grid size-9 shrink-0 place-items-center rounded-xl transition-colors duration-500 ${
+              typed === PROMPT.length ? 'bg-accent text-white' : 'bg-mist text-ink-3'
+            }`}
+          >
+            <ArrowUp size={16} weight="bold" />
+          </span>
+        </div>
+
+        <div className="px-3 pt-4 pb-2 sm:px-4">
+          <div className="mb-4 flex items-center justify-between">
+            <span className="t-mono text-ink-3">Agent pipeline</span>
+            <span
+              key={finished ? 'done' : stage >= 0 ? 'run' : 'idle'}
+              className="rise-in flex items-center gap-2 text-[12px] font-medium text-ink-2"
+            >
+              {finished ? (
+                <>
+                  <Package size={14} weight="duotone" className="text-accent" />
+                  churn-model/ ready to run
+                </>
+              ) : stage >= 0 ? (
+                <>
+                  <span className="live-dot" /> {PIPELINE[stage].label}
+                </>
+              ) : (
+                <span className="text-ink-3">Waiting for a task</span>
+              )}
+            </span>
+          </div>
+
+          <div className="relative flex justify-between">
+            <span className="absolute inset-x-[18px] top-[17px] h-[2px] overflow-hidden rounded-full bg-mist sm:inset-x-[20px] sm:top-[19px]">
+              <span
+                className="absolute inset-0 origin-left rounded-full bg-accent transition-transform duration-700 ease-quart"
+                style={{ transform: `scaleX(${progress})` }}
+              />
+            </span>
+            {PIPELINE.map((step, i) => {
+              const Icon = step.icon
+              const state = i < stage ? 'done' : i === stage ? 'active' : 'idle'
+              return (
+                <div key={step.label} className="relative z-10 flex flex-col items-center gap-2">
+                  <span
+                    className={`grid size-9 place-items-center rounded-full border transition-all duration-500 ease-expo sm:size-10 ${
+                      state === 'active'
+                        ? 'scale-110 border-accent bg-accent text-white shadow-[0_0_0_6px_rgb(48_72_255/0.14)]'
+                        : state === 'done' || finished
+                          ? 'border-accent-tint bg-accent-soft text-accent'
+                          : 'border-line bg-white text-ink-3'
+                    }`}
+                  >
+                    <Icon size={18} weight={state === 'idle' && !finished ? 'regular' : 'duotone'} />
+                  </span>
+                  <span
+                    className={`hidden text-[11.5px] font-medium transition-colors duration-500 sm:block ${
+                      state === 'active' ? 'text-ink' : 'text-ink-3'
+                    }`}
+                  >
+                    {step.label}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
 
-const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
-
 export default function Hero() {
   return (
-    <section id="top" aria-labelledby="hero-title" className="relative pt-28 md:pt-36">
-      <div className="shell">
-        <p className="t-label flex items-center gap-3 text-ink-2" data-reveal="fade" style={delay(100)}>
-          <span className="live-dot" aria-hidden="true" />
-          Machine learning, run by agents
-        </p>
+    <section id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-32 md:pt-40">
+      <div aria-hidden="true" className="hero-grid absolute inset-x-0 top-0 -z-10 h-[900px]" />
+      <div
+        aria-hidden="true"
+        className="glow-drift absolute top-[-320px] left-1/2 -z-10 h-[640px] w-[1100px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(48_72_255/0.16),transparent)] blur-2xl"
+      />
+
+      <div className="shell flex flex-col items-center text-center">
+        <Chip icon={<Sparkle size={14} weight="fill" />}>Agentic machine learning</Chip>
 
         <RevealHeading
           as="h1"
           id="hero-title"
           delay={120}
-          accentStops
-          className="t-display mt-7 text-[clamp(3.3rem,9.7vw,10.4rem)] md:mt-8"
-          parts={['Describe it in English.', { br: 'all' }, { em: 'Ship it in Python.' }]}
+          className="t-display mt-7 text-[clamp(2.9rem,8.4vw,7.5rem)]"
+          parts={['Describe it in English.', { br: 'all' }, { muted: 'Ship it in Python.' }]}
         />
 
-        <div className="grid-12 mt-12 gap-y-12 md:mt-14">
-          <div
-            className="col-span-12 md:col-span-7 lg:col-start-7 lg:col-span-6 xl:col-start-8 xl:col-span-5"
-            data-reveal
-            style={delay(650)}
-          >
-            <p className="max-w-[34rem] text-[19px] leading-[1.5] text-ink-2 md:text-[21px]">
-              EpochsLab is a team of AI agents that cleans your data, picks a model, writes and runs the
-              training code, and hands back a model that's ready to run. You approve every major step.
-            </p>
-            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <Button href="#pricing">Start 14-day free trial</Button>
-              <a href="#workflow" className="link-u text-[15px] font-medium">
-                See how it works
-              </a>
-            </div>
-          </div>
+        <p
+          className="mt-7 max-w-[34rem] text-[18px] leading-[1.5] text-ink-2 md:text-[20px]"
+          data-reveal
+          style={{ '--d': '550ms' } as CSSProperties}
+        >
+          AI agents clean your data, train the model and export code that runs. You approve every step.
+        </p>
 
-          <dl
-            className="col-span-12 grid grid-cols-2 gap-6 self-end md:col-span-5 md:row-start-1 lg:col-span-4"
-            data-reveal
-            style={delay(800)}
+        <div className="mt-9 flex flex-wrap justify-center gap-3" data-reveal style={{ '--d': '700ms' } as CSSProperties}>
+          <Button href="#pricing">Start free trial</Button>
+          <Button
+            href="#workflow"
+            variant="light"
+            arrow={false}
+            icon={<PlayCircle size={18} weight="fill" className="text-accent" aria-hidden="true" />}
           >
-            {[
-              { term: 'Trains with', items: ['scikit-learn', 'PyTorch', 'TensorFlow'] },
-              { term: 'Runs on', items: ['Local kernel', 'Kaggle GPUs', 'RunPod GPUs'] },
-            ].map((group) => (
-              <div key={group.term} className="border-t border-line-strong pt-4">
-                <dt className="t-label text-ink-2">{group.term}</dt>
-                {group.items.map((item) => (
-                  <dd key={item} className="mt-1.5 text-[15px] first-of-type:mt-3">
-                    {item}
-                  </dd>
-                ))}
-              </div>
-            ))}
-          </dl>
+            See how it works
+          </Button>
         </div>
+      </div>
 
-        <Figure
-          className="mt-14 md:mt-16"
-          photo={PHOTOS.dune}
-          ratio="aspect-[4/5] md:aspect-[16/10] lg:aspect-[12/5]"
-          priority
-          speed={0.05}
-          delay={350}
-          fig="Fig. 00"
-          caption="Every training run is a search for the lowest point."
-          overlay={<MinLoss />}
-        />
+      <div className="shell mt-16 md:mt-20">
+        <div
+          className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-mist shadow-float sm:aspect-[16/11] lg:aspect-[2.2/1]"
+          data-reveal="scale"
+          style={{ '--d': '450ms' } as CSSProperties}
+        >
+          <div className="absolute inset-0" data-parallax="0.05">
+            <img
+              src={PHOTOS.dune.src}
+              srcSet={PHOTOS.dune.srcSet}
+              sizes="100vw"
+              alt={PHOTOS.dune.alt}
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-cover object-[50%_40%]"
+            />
+          </div>
+          <PipelineDemo />
+        </div>
       </div>
     </section>
   )

@@ -1,9 +1,12 @@
+import { Check, Cube, Flask, Infinity as InfinityIcon, Lightning, Tag } from '@phosphor-icons/react'
+import type { CSSProperties, ComponentType } from 'react'
 import Button from './Button'
+import Chip from './Chip'
 import RevealHeading from './RevealHeading'
-import SectionLabel from './SectionLabel'
 
 type Plan = {
   name: string
+  icon: ComponentType<{ size?: number; weight?: 'duotone' }>
   price: string
   period: string
   blurb: string
@@ -15,25 +18,28 @@ type Plan = {
 const PLANS: Plan[] = [
   {
     name: 'Free Trial',
+    icon: Flask,
     price: '$0',
     period: 'for 14 days',
-    blurb: 'Run the whole loop on a small project.',
+    blurb: 'Try the full loop.',
     cta: 'Start free trial',
     features: ['2 projects', '1 GB storage', '1 pipeline at a time', 'Local training', 'scikit-learn models', 'Export bundle'],
   },
   {
     name: 'Basic',
+    icon: Cube,
     price: '$100',
-    period: 'per month',
-    blurb: 'For steady work on real datasets.',
+    period: '/ month',
+    blurb: 'For real datasets.',
     cta: 'Choose Basic',
     features: ['10 projects', '10 GB storage', '5 concurrent pipelines', 'Kaggle GPU training', 'All frameworks', 'Dataset search'],
   },
   {
     name: 'Pro',
+    icon: Lightning,
     price: '$300',
-    period: 'per month',
-    blurb: 'For heavier models and faster iteration.',
+    period: '/ month',
+    blurb: 'For GPU-heavy work.',
     cta: 'Choose Pro',
     popular: true,
     features: [
@@ -48,86 +54,77 @@ const PLANS: Plan[] = [
   },
   {
     name: 'Ultra',
+    icon: InfinityIcon,
     price: '$500',
-    period: 'per month',
-    blurb: 'For labs that never stop training.',
+    period: '/ month',
+    blurb: 'For labs at scale.',
     cta: 'Choose Ultra',
     features: ['Everything in Pro', 'Unlimited projects', '200 GB storage', 'Unlimited pipelines', 'Dedicated support'],
   },
 ]
 
-function Check() {
-  return (
-    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true" className="mt-[5px] shrink-0">
-      <path d="M1.5 6.5 4.5 9.5 10.5 2.5" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  )
-}
-
 export default function Pricing() {
   return (
-    <section id="pricing" aria-labelledby="pricing-title" className="py-28 md:py-40 lg:py-48">
+    <section id="pricing" aria-labelledby="pricing-title" className="py-24 md:py-36">
       <div className="shell">
-        <div className="grid-12 items-end gap-y-8">
-          <div className="col-span-12 lg:col-span-8">
-            <SectionLabel index="08">Pricing</SectionLabel>
-            <RevealHeading
-              id="pricing-title"
-              className="t-h2 mt-7"
-              parts={['Start free.', { em: 'Scale when the models do.' }]}
-            />
-          </div>
-          <p className="t-body col-span-12 md:col-span-7 lg:col-start-9 lg:col-span-4" data-reveal>
-            Try the full loop free for 14 days. Upgrade for GPUs, more projects and more pipelines running at
-            once.
-          </p>
-        </div>
+        <header className="mx-auto flex max-w-[46rem] flex-col items-center text-center">
+          <Chip icon={<Tag size={15} weight="duotone" />}>Pricing</Chip>
+          <RevealHeading id="pricing-title" className="t-h2 mt-6" parts={['Start free.', { br: 'all' }, { muted: 'Scale when ready.' }]} />
+        </header>
 
-        <div
-          className="mt-16 grid gap-px overflow-hidden rounded-[14px] border border-line bg-line md:mt-20 md:grid-cols-2 xl:grid-cols-4"
-          data-reveal
-        >
-          {PLANS.map((plan) => {
+        <div className="mt-14 grid items-stretch gap-4 md:mt-20 md:grid-cols-2 xl:grid-cols-4">
+          {PLANS.map((plan, i) => {
             const dark = plan.popular
+            const Icon = plan.icon
             return (
               <article
                 key={plan.name}
-                aria-labelledby={`plan-${plan.name}`}
-                className={`group flex flex-col p-7 md:p-9 ${dark ? 'bg-ink text-paper' : 'bg-paper transition-colors duration-500 hover:bg-[#f7f5f1]'}`}
+                aria-labelledby={`plan-${i}`}
+                className={`relative isolate flex flex-col overflow-hidden rounded-[24px] p-7 transition-[translate,box-shadow] duration-500 ease-expo hover:-translate-y-1 ${
+                  dark ? 'bg-ink text-white shadow-float' : 'card hover:shadow-float'
+                }`}
+                data-reveal
+                style={{ '--d': `${i * 80}ms` } as CSSProperties}
               >
-                <header className="flex min-h-7 items-center justify-between gap-4">
-                  <h3 id={`plan-${plan.name}`} className="font-display text-[28px] leading-none tracking-[-0.02em]">
-                    {plan.name}
-                  </h3>
-                  {plan.popular && (
-                    <span className="rounded-full bg-signal px-2.5 py-1 font-mono text-[10px] tracking-[0.12em] text-ink uppercase">
-                      Most popular
-                    </span>
-                  )}
-                </header>
-                <p className={`mt-3 text-[15px] leading-[1.5] xl:min-h-[3em] ${dark ? 'text-paper/65' : 'text-ink-2'}`}>{plan.blurb}</p>
-
-                <p className="mt-12 flex items-baseline gap-3">
-                  <span className="font-display text-[68px] leading-[0.8] font-light tracking-[-0.045em] md:text-[80px]">
-                    {plan.price}
+                {dark && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute -top-32 left-1/2 -z-10 h-64 w-[130%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(48_72_255/0.55),transparent)] blur-2xl"
+                  />
+                )}
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`grid size-10 place-items-center rounded-xl ${dark ? 'bg-white/10 text-white' : 'bg-accent-soft text-accent'}`}
+                  >
+                    <Icon size={20} weight="duotone" />
                   </span>
-                  <span className={`t-label ${dark ? 'text-paper/65' : 'text-ink-2'}`}>{plan.period}</span>
+                  {plan.popular && (
+                    <span className="rounded-full bg-accent px-2.5 py-1 text-[12px] font-medium text-white">Most popular</span>
+                  )}
+                </div>
+                <h3 id={`plan-${i}`} className="mt-6 font-display text-[22px] font-medium tracking-[-0.025em]">
+                  {plan.name}
+                </h3>
+                <p className={`mt-1 text-[14px] ${dark ? 'text-white/60' : 'text-ink-2'}`}>{plan.blurb}</p>
+
+                <p className="mt-8 flex items-baseline gap-1.5">
+                  <span className="font-display text-[52px] leading-none font-medium tracking-[-0.05em]">{plan.price}</span>
+                  <span className={`text-[14px] ${dark ? 'text-white/60' : 'text-ink-2'}`}>{plan.period}</span>
                 </p>
 
-                <Button href="#pricing" variant={dark ? 'signal' : 'line'} className="mt-10 w-full">
+                <Button href="#pricing" variant={dark ? 'primary' : 'light'} className="mt-8 w-full">
                   {plan.cta}
                 </Button>
 
-                <ul className={`mt-10 border-t ${dark ? 'border-paper/15' : 'border-line'}`}>
+                <ul className="mt-8 space-y-3">
                   {plan.features.map((feature) => (
-                    <li
-                      key={feature}
-                      className={`flex gap-3 border-b py-3 text-[15px] leading-[1.45] ${
-                        dark ? 'border-paper/10 text-paper/90' : 'border-line text-ink'
-                      }`}
-                    >
-                      <span className={dark ? 'text-signal' : 'text-ink-2'}>
-                        <Check />
+                    <li key={feature} className={`flex items-center gap-3 text-[14.5px] ${dark ? 'text-white/85' : 'text-ink'}`}>
+                      <span
+                        className={`grid size-5 shrink-0 place-items-center rounded-full ${
+                          dark ? 'bg-accent text-white' : 'bg-accent-soft text-accent'
+                        }`}
+                      >
+                        <Check size={11} weight="bold" />
                       </span>
                       {feature}
                     </li>

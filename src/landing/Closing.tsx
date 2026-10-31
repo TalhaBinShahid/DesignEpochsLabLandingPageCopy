@@ -1,51 +1,46 @@
+import { Sparkle } from '@phosphor-icons/react'
 import Button from './Button'
+import Chip from './Chip'
 import RevealHeading from './RevealHeading'
-import SectionLabel from './SectionLabel'
 import { PHOTOS } from './media'
 
 export default function Closing() {
   return (
-    <section aria-labelledby="closing-title" className="shell pb-6">
-      <div className="relative isolate overflow-hidden rounded-[14px] bg-ink" data-reveal="clip">
+    <section aria-labelledby="closing-title" className="shell pb-8">
+      <div className="relative isolate overflow-hidden rounded-[32px] bg-ink" data-reveal="scale">
         <div className="absolute inset-0 -z-10" data-parallax="0.08">
           <img
-            src={PHOTOS.ridge.src}
-            srcSet={PHOTOS.ridge.srcSet}
+            src={PHOTOS.glass.src}
+            srcSet={PHOTOS.glass.srcSet}
             sizes="100vw"
-            alt={PHOTOS.ridge.alt}
+            alt={PHOTOS.glass.alt}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover object-[50%_35%]"
+            className="h-full w-full object-cover"
           />
         </div>
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[radial-gradient(120%_90%_at_0%_0%,rgb(20_20_18/0.55),rgb(20_20_18/0.1)_55%,transparent_75%)]"
-        />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/70 via-ink/30 to-transparent" />
 
-        <div className="flex min-h-[min(92svh,860px)] flex-col justify-between gap-24 px-6 py-10 md:px-12 md:py-14 lg:px-16 lg:py-16">
-          <div className="text-paper">
-            <SectionLabel index="10" tone="paper">
-              Get started
-            </SectionLabel>
-            <RevealHeading
-              id="closing-title"
-              accentStops
-              className="t-display mt-8 text-[clamp(3.3rem,9.4vw,9.6rem)]"
-              parts={['Start with', { br: 'all' }, { em: 'a sentence.' }]}
-            />
-          </div>
-
-          <div className="grid-12 items-end gap-y-8">
-            <p className="col-span-12 max-w-[26rem] text-[18px] leading-[1.5] text-ink md:col-span-7 lg:col-span-5" data-reveal>
-              Fourteen days free, with two projects, local training and the export bundle included.
-            </p>
-            <div className="col-span-12 flex flex-wrap items-center gap-x-6 gap-y-4 md:col-span-5 md:justify-end lg:col-start-8 lg:col-span-5" data-reveal>
-              <a href="#pricing" className="link-u text-[15px] font-medium text-ink">
-                Compare plans
-              </a>
-              <Button href="#pricing">Start free trial</Button>
-            </div>
+        <div className="flex min-h-[560px] flex-col justify-center px-7 py-16 md:min-h-[620px] md:px-14 lg:px-20">
+          <Chip tone="glass" className="self-start" icon={<Sparkle size={14} weight="fill" />}>
+            14 days free
+          </Chip>
+          <RevealHeading
+            id="closing-title"
+            className="t-display mt-7 max-w-[11ch] text-[clamp(3rem,7.6vw,6.8rem)] text-white"
+            mutedClassName="text-white/55"
+            parts={['Start with', { muted: 'a sentence.' }]}
+          />
+          <p className="mt-6 max-w-[26rem] text-[18px] leading-[1.5] text-white/75" data-reveal>
+            Two projects, local training and the export bundle, on the house.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-3" data-reveal>
+            <Button href="#pricing" variant="light">
+              Start free trial
+            </Button>
+            <Button href="#pricing" variant="glass" arrow={false}>
+              Compare plans
+            </Button>
           </div>
         </div>
       </div>

@@ -1,66 +1,59 @@
+import { ChatsCircle, Eye, Notebook, PencilSimpleLine } from '@phosphor-icons/react'
 import type { CSSProperties } from 'react'
+import Chip from './Chip'
 import RevealHeading from './RevealHeading'
 import ScreenFrame from './ScreenFrame'
-import SectionLabel from './SectionLabel'
 import { SCREENS } from './media'
 
-const NOTES = [
-  {
-    key: 'a',
-    title: 'Watch every cell',
-    text: 'Code and output land in the notebook as the agents write and run it. Nothing hides behind a progress bar.',
-  },
-  {
-    key: 'b',
-    title: 'Edit anything',
-    text: 'Change a cell, rerun it and carry on. The notebook is yours as much as theirs.',
-  },
-  {
-    key: 'c',
-    title: 'Ask the copilot',
-    text: 'Chat with the notebook copilot about a cell, an error or a result.',
-    plan: 'Pro and Ultra',
-  },
+const FEATURES = [
+  { icon: Eye, title: 'Watch it run', text: 'Every cell appears as the agents work.' },
+  { icon: PencilSimpleLine, title: 'Edit anything', text: 'Change a cell, rerun, carry on.' },
+  { icon: ChatsCircle, title: 'Ask the copilot', text: 'Chat about any cell or error.', tag: 'Pro' },
 ]
 
 export default function Workspace() {
   return (
-    <section id="workspace" aria-labelledby="workspace-title" className="pb-28 md:pb-40 lg:pb-52">
+    <section id="workspace" aria-labelledby="workspace-title" className="pt-12 pb-24 md:pt-16 md:pb-36">
       <div className="shell">
-        <div className="grid-12 items-end gap-y-8">
-          <div className="col-span-12 lg:col-span-7">
-            <SectionLabel index="01">The workspace</SectionLabel>
-            <RevealHeading
-              id="workspace-title"
-              className="t-h2 mt-7"
-              parts={['A notebook you can', { em: 'watch, edit' }, 'and question.']}
-            />
-          </div>
-          <p className="t-body col-span-12 md:col-span-8 lg:col-start-9 lg:col-span-4" data-reveal>
-            Every step runs in a live Jupyter notebook that updates as it happens. You see what the agents
-            see, and you can take the keyboard at any point.
-          </p>
+        <header className="mx-auto flex max-w-[46rem] flex-col items-center text-center">
+          <Chip icon={<Notebook size={15} weight="duotone" />}>Workspace</Chip>
+          <RevealHeading
+            id="workspace-title"
+            className="t-h2 mt-6"
+            parts={['One live notebook.', { br: 'md' }, { muted: 'Nothing hidden.' }]}
+          />
+        </header>
+
+        <div className="mt-14 md:mt-20" data-tilt>
+          <ScreenFrame screen={SCREENS.workspace} />
         </div>
 
-        <ScreenFrame className="mt-14 md:mt-20" screen={SCREENS.workspace} fig="Fig. 01" sizes="100vw" />
-
-        <ol className="grid-12 mt-14 gap-y-10 md:mt-20">
-          {NOTES.map((note, i) => (
-            <li
-              key={note.key}
-              className="col-span-12 border-t border-line-strong pt-5 md:col-span-4"
-              data-reveal
-              style={{ '--d': `${i * 90}ms` } as CSSProperties}
-            >
-              <div className="flex items-baseline justify-between gap-4">
-                <span className="font-mono text-[12px] text-ink-2">{note.key}.</span>
-                {note.plan && <span className="t-label text-ink-2">{note.plan}</span>}
-              </div>
-              <h3 className="mt-6 font-display text-[28px] leading-none tracking-[-0.02em]">{note.title}</h3>
-              <p className="mt-4 max-w-[24rem] text-[16px] leading-[1.6] text-ink-2">{note.text}</p>
-            </li>
-          ))}
-        </ol>
+        <ul className="mx-auto mt-14 grid max-w-[64rem] gap-10 md:mt-20 md:grid-cols-3 md:gap-8">
+          {FEATURES.map((feature, i) => {
+            const Icon = feature.icon
+            return (
+              <li
+                key={feature.title}
+                className="flex flex-col items-center text-center"
+                data-reveal
+                style={{ '--d': `${i * 90}ms` } as CSSProperties}
+              >
+                <span className="grid size-12 place-items-center rounded-2xl bg-surface text-accent shadow-card ring-1 ring-line">
+                  <Icon size={22} weight="duotone" />
+                </span>
+                <h3 className="t-h3 mt-5 flex items-center gap-2">
+                  {feature.title}
+                  {feature.tag && (
+                    <span className="rounded-full bg-accent-soft px-2 py-0.5 font-sans text-[11px] font-medium tracking-normal text-accent">
+                      {feature.tag}
+                    </span>
+                  )}
+                </h3>
+                <p className="mt-2 text-[15px] text-ink-2">{feature.text}</p>
+              </li>
+            )
+          })}
+        </ul>
       </div>
     </section>
   )
