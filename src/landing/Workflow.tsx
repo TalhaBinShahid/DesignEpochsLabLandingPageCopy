@@ -1,6 +1,7 @@
 import { Broom, ChartLine, ChatCenteredText, Cpu, Cube, Database, Package, Path, SealCheck } from '@phosphor-icons/react'
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import Chip from './Chip'
+import StepVisual from './StepVisuals'
 import RevealHeading from './RevealHeading'
 import { PHOTOS } from './media'
 import useReducedMotion from './useReducedMotion'
@@ -122,7 +123,7 @@ export default function Workflow() {
             className="flex w-max items-stretch px-[max(20px,calc((100vw-1320px)/2+20px))] md:px-[max(32px,calc((100vw-1320px)/2+32px))] lg:px-[max(48px,calc((100vw-1320px)/2+48px))]"
             style={{ willChange: pinned ? 'transform' : undefined }}
           >
-            <figure className="relative mr-4 h-[400px] w-[300px] shrink-0 snap-start overflow-hidden rounded-[24px] lg:mr-6 lg:h-[440px] lg:w-[400px]">
+            <figure className="relative mr-4 h-[400px] w-[300px] shrink-0 snap-start overflow-hidden rounded-[28px] shadow-card lg:mr-6 lg:h-[400px] lg:w-[400px]">
               <img
                 src={PHOTOS.arches.src}
                 srcSet={PHOTOS.arches.srcSet}
@@ -140,14 +141,16 @@ export default function Workflow() {
 
             {STEPS.map((step, i) => {
               const Icon = step.icon
-              const on = pinned && i === active
+              const on = !pinned || i === active
+              const lit = pinned && i === active
               const yours = step.who !== 'Agent'
               return (
                 <Fragment key={step.n}>
                   {i > 0 && (
-                    <div className="hidden w-14 shrink-0 items-center justify-center lg:flex" aria-hidden="true">
+                    <div className="relative hidden w-12 shrink-0 items-center justify-center lg:flex" aria-hidden="true">
+                      <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-line-strong" />
                       <span
-                        className={`grid size-8 place-items-center rounded-full bg-white shadow-card ring-1 transition-colors duration-500 ${
+                        className={`relative grid size-8 place-items-center rounded-full bg-white shadow-card ring-1 transition-colors duration-500 ${
                           i <= active ? 'text-accent ring-accent-tint' : 'text-ink-3 ring-line'
                         }`}
                       >
@@ -156,39 +159,44 @@ export default function Workflow() {
                     </div>
                   )}
                   <article
-                    className={`card relative mr-4 flex h-[400px] w-[270px] shrink-0 snap-start flex-col overflow-hidden p-6 transition-[box-shadow,border-color,translate] duration-500 ease-expo lg:mr-0 lg:h-[440px] lg:w-[300px] lg:p-7 ${
-                      on ? '-translate-y-2 border-accent/30 shadow-float' : ''
+                    data-active={on}
+                    className={`group relative mr-4 flex h-[400px] w-[290px] shrink-0 snap-start flex-col rounded-[28px] p-2 ring-1 transition-[background-color,box-shadow,translate,color] duration-700 ease-expo lg:mr-0 lg:h-[400px] lg:w-[330px] ${
+                      lit
+                        ? '-translate-y-2 bg-ink text-white shadow-[0_40px_80px_-30px_rgb(48_72_255/0.55)] ring-ink'
+                        : 'bg-white text-ink shadow-card ring-line'
                     }`}
-                    style={{ '--d': `${i * 60}ms` } as CSSProperties}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute -right-3 top-16 font-display text-[150px] leading-none font-semibold tracking-[-0.08em] transition-colors duration-500 ${
-                        on ? 'text-accent/[0.07]' : 'text-ink/[0.035]'
-                      }`}
-                    >
-                      {step.n}
-                    </span>
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[12px] text-ink-3">{step.n}</span>
+                    <div className="wf-visual relative grid h-[230px] place-items-center overflow-hidden rounded-[22px] lg:h-[240px]">
+                      <div className="wf-visual-inner relative">
+                        <StepVisual index={i} />
+                      </div>
+                      <span className="absolute top-3.5 left-4 font-mono text-[11px] text-ink-3">{step.n}</span>
                       <span
-                        className={`rounded-full px-2.5 py-1 text-[12px] font-medium ${
-                          yours ? 'bg-accent-soft text-accent' : 'bg-subtle text-ink-2'
+                        className={`absolute top-3 right-3 rounded-full px-2.5 py-1 text-[11.5px] font-medium shadow-[0_1px_2px_rgb(16_24_40/0.06)] ${
+                          yours ? 'bg-accent text-white' : 'bg-white text-ink-2 ring-1 ring-line'
                         }`}
                       >
                         {step.who}
                       </span>
                     </div>
-                    <span
-                      className={`mt-10 grid size-16 place-items-center rounded-[20px] transition-colors duration-500 ${
-                        on ? 'bg-accent text-white' : 'bg-accent-soft text-accent'
-                      }`}
-                    >
-                      <Icon size={30} weight="duotone" />
-                    </span>
-                    <div className="mt-auto">
-                      <h3 className="font-display text-[32px] leading-none font-medium tracking-[-0.04em]">{step.title}</h3>
-                      <p className="mt-3 text-[15px] leading-[1.5] text-ink-2">{step.text}</p>
+                    <div className="mt-auto px-4 pt-6 pb-4">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`grid size-9 place-items-center rounded-xl transition-colors duration-700 ${
+                            lit ? 'bg-accent text-white' : 'bg-accent-soft text-accent'
+                          }`}
+                        >
+                          <Icon size={18} weight="duotone" />
+                        </span>
+                        <h3 className="font-display text-[26px] leading-none font-medium tracking-[-0.035em]">{step.title}</h3>
+                      </div>
+                      <p
+                        className={`mt-3 text-[15px] leading-[1.5] transition-colors duration-700 ${
+                          lit ? 'text-white/65' : 'text-ink-2'
+                        }`}
+                      >
+                        {step.text}
+                      </p>
                     </div>
                   </article>
                 </Fragment>

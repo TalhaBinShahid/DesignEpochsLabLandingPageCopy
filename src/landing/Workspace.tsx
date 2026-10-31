@@ -2,8 +2,7 @@ import { ChatsCircle, Eye, Notebook, PencilSimpleLine } from '@phosphor-icons/re
 import type { CSSProperties } from 'react'
 import Chip from './Chip'
 import RevealHeading from './RevealHeading'
-import ScreenFrame from './ScreenFrame'
-import { SCREENS } from './media'
+import NotebookDemo from './NotebookDemo'
 
 const FEATURES = [
   { icon: Eye, title: 'Watch it run', text: 'Every cell appears as the agents work.' },
@@ -25,7 +24,13 @@ export default function Workspace() {
         </header>
 
         <div className="mt-14 md:mt-20" data-tilt>
-          <ScreenFrame screen={SCREENS.workspace} />
+          <div className="relative rounded-[30px] bg-gradient-to-b from-white to-subtle p-2 shadow-float ring-1 ring-line md:p-3">
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 -top-16 -z-10 h-64 md:-inset-x-10 rounded-full bg-[radial-gradient(closest-side,rgb(48_72_255/0.14),transparent)] blur-2xl"
+            />
+            <NotebookDemo />
+          </div>
         </div>
 
         <ul className="mx-auto mt-14 grid max-w-[64rem] gap-10 md:mt-20 md:grid-cols-3 md:gap-8">

@@ -10,10 +10,8 @@ import {
   PlayCircle,
   Sparkle,
 } from '@phosphor-icons/react'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useState, type CSSProperties } from 'react'
 import Button from './Button'
-import Chip from './Chip'
-import RevealHeading from './RevealHeading'
 import { PHOTOS } from './media'
 import useInView from './useInView'
 import useReducedMotion from './useReducedMotion'
@@ -155,9 +153,54 @@ function PipelineDemo() {
   )
 }
 
+const LINE_ONE = 'Describe it in English.'
+const LINE_TWO = 'Ship it in Python.'
+const CHAR_STAGGER = 26
+
+/**
+ * Line one rises in letter by letter out of a blur; line two then writes itself
+ * in with a soft wipe, and a slow ultramarine shine passes over it every few seconds.
+ */
+function HeroTitle() {
+  let index = 0
+  const words = LINE_ONE.split(' ')
+  const totalChars = LINE_ONE.replace(/ /g, '').length
+  const wipeDelay = 140 + totalChars * CHAR_STAGGER + 120
+
+  return (
+    <h1
+      id="hero-title"
+      data-split
+      className="hero-title t-display text-[clamp(2.9rem,8.4vw,7.5rem)]"
+      style={{ '--d': '140ms', '--wipe-delay': `${wipeDelay}ms` } as CSSProperties}
+    >
+      <span className="sr-only">
+        {LINE_ONE} {LINE_TWO}
+      </span>
+      <span aria-hidden="true" className="block">
+        {words.map((word, wi) => (
+          <Fragment key={wi}>
+            <span className="inline-block whitespace-nowrap">
+              {[...word].map((char, ci) => (
+                <span key={ci} className="ch" style={{ '--i': index++ } as CSSProperties}>
+                  {char}
+                </span>
+              ))}
+            </span>
+            {wi < words.length - 1 && ' '}
+          </Fragment>
+        ))}
+      </span>
+      <span aria-hidden="true" className="block">
+        <span className="hero-line2">{LINE_TWO}</span>
+      </span>
+    </h1>
+  )
+}
+
 export default function Hero() {
   return (
-    <section id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-32 md:pt-40">
+    <section id="top" aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-36 md:pt-48">
       <div aria-hidden="true" className="hero-grid absolute inset-x-0 top-0 -z-10 h-[900px]" />
       <div
         aria-hidden="true"
@@ -165,25 +208,17 @@ export default function Hero() {
       />
 
       <div className="shell flex flex-col items-center text-center">
-        <Chip icon={<Sparkle size={14} weight="fill" />}>Agentic machine learning</Chip>
-
-        <RevealHeading
-          as="h1"
-          id="hero-title"
-          delay={120}
-          className="t-display mt-7 text-[clamp(2.9rem,8.4vw,7.5rem)]"
-          parts={['Describe it in English.', { br: 'all' }, { muted: 'Ship it in Python.' }]}
-        />
+        <HeroTitle />
 
         <p
           className="mt-7 max-w-[34rem] text-[18px] leading-[1.5] text-ink-2 md:text-[20px]"
           data-reveal
-          style={{ '--d': '550ms' } as CSSProperties}
+          style={{ '--d': '900ms' } as CSSProperties}
         >
           AI agents clean your data, train the model and export code that runs. You approve every step.
         </p>
 
-        <div className="mt-9 flex flex-wrap justify-center gap-3" data-reveal style={{ '--d': '700ms' } as CSSProperties}>
+        <div className="mt-9 flex flex-wrap justify-center gap-3" data-reveal style={{ '--d': '1050ms' } as CSSProperties}>
           <Button href="#pricing">Start free trial</Button>
           <Button
             href="#workflow"

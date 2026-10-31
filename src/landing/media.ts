@@ -50,15 +50,11 @@ export const PHOTOS = {
 export type Screen = Photo & { caption: string }
 
 /**
- * Stand-in images for EpochsLab product screenshots.
+ * Stand-in image behind the approvals demo in the capabilities grid.
  * To swap in a real screenshot, put the file in /public/screens and set
- * `src` to its path (for example '/screens/workspace.png'), then remove `srcSet`.
+ * `src` to its path (for example '/screens/review.png'), then remove `srcSet`.
  */
-export const SCREENS: Record<'workspace' | 'review', Screen> = {
-  workspace: {
-    ...photo('photo-1639413665566-2f75adf7b7ca', 'A monitor on a bright white desk beside a small plant', 'Teddy GR'),
-    caption: 'The live notebook workspace',
-  },
+export const SCREENS: Record<'review', Screen> = {
   review: {
     ...photo('photo-1563013989-fee121aacb71', 'Hands typing on a laptop keyboard in soft daylight', 'rupixen'),
     caption: 'Approvals and feedback in chat',
