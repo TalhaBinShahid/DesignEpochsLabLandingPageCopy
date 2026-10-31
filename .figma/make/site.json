@@ -1,4 +1,6 @@
 {
+  "title": "EpochsLab | Describe it in English. Ship it in Python.",
+  "language": "en",
   "description": "Automate machine-learning workflows from dataset selection to model export with AI agents, live notebooks, and flexible training options.",
   "robots": {
     "index": false
