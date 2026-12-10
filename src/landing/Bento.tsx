@@ -3,7 +3,6 @@ import {
   CheckCircle,
   Cpu,
   Cloud,
-  Desktop,
   FilePy,
   FileText,
   Folder,
@@ -180,7 +179,6 @@ function CodeVisual() {
 /* ---------- Compute ---------- */
 
 const TARGETS = [
-  { id: 'local', name: 'Local kernel', label: 'local kernel', icon: Desktop, plan: 'All plans' },
   { id: 'kaggle', name: 'Kaggle GPU', label: 'Kaggle GPU', icon: Lightning, plan: 'Basic+' },
   { id: 'runpod', name: 'RunPod GPU', label: 'RunPod GPU', icon: Cloud, plan: 'Pro+' },
 ]
@@ -188,7 +186,7 @@ const TARGETS = [
 function ComputeTile() {
   const [ref, inView] = useInView<HTMLDivElement>({ threshold: 0.3 })
   const reduced = useReducedMotion()
-  const [active, setActive] = useState(1)
+  const [active, setActive] = useState(0)
   const [auto, setAuto] = useState(true)
 
   useEffect(() => {
@@ -250,8 +248,8 @@ function ComputeTile() {
         <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent">
           <Cpu size={20} weight="duotone" />
         </span>
-        <h3 className="t-h3 mt-5">Train anywhere. Watch it live.</h3>
-        <p className="mt-1.5 text-[15px] leading-[1.5] text-ink-2">Local kernel, free Kaggle GPUs or RunPod.</p>
+        <h3 className="t-h3 mt-5">Train on real GPUs. Watch it live.</h3>
+        <p className="mt-1.5 text-[15px] leading-[1.5] text-ink-2">Run on Kaggle GPUs or RunPod, streamed line by line.</p>
         <LiveStream className="mt-7 lg:mt-auto" target={TARGETS[active].label} />
       </div>
     </article>

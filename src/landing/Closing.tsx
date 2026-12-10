@@ -32,7 +32,7 @@ export default function Closing() {
             parts={['Start with', { muted: 'a sentence.' }]}
           />
           <p className="mt-6 max-w-[26rem] text-[18px] leading-[1.5] text-white/75" data-reveal>
-            Two projects, local training and the export bundle, on the house.
+            Two projects, the AI agents and the export bundle, on the house.
           </p>
           <div className="mt-9 flex flex-wrap gap-3" data-reveal>
             <Button href="#pricing" variant="light">

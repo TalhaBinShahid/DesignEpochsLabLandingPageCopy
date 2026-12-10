@@ -23,7 +23,7 @@ const PLANS: Plan[] = [
     period: 'for 14 days',
     blurb: 'Try the full loop.',
     cta: 'Start free trial',
-    features: ['2 projects', '1 GB storage', '1 pipeline at a time', 'Local training', 'scikit-learn models', 'Export bundle'],
+    features: ['2 projects', '1 GB storage', '1 pipeline at a time', 'scikit-learn models', 'Export bundle'],
   },
   {
     name: 'Basic',

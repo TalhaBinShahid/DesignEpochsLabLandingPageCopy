@@ -1,5 +1,5 @@
 import { List, X } from '@phosphor-icons/react'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type MouseEvent } from 'react'
 import Button from './Button'
 import Logo from './Logo'
 
@@ -15,6 +15,20 @@ export default function Nav() {
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const firstLinkRef = useRef<HTMLAnchorElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+
+  // Glide the shared hover pill to whichever link is hovered or focused.
+  const movePill = (event: FocusEvent<HTMLAnchorElement> | MouseEvent<HTMLAnchorElement>) => {
+    const list = listRef.current
+    if (!list) return
+    const link = event.currentTarget
+    const fresh = !list.hasAttribute('data-hover')
+    list.style.setProperty('--pill-x', `${link.offsetLeft}px`)
+    list.style.setProperty('--pill-w', `${link.offsetWidth}px`)
+    // Enter in place the first time, then slide between links.
+    list.toggleAttribute('data-fresh', fresh)
+    list.setAttribute('data-hover', '')
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16)
@@ -59,14 +73,29 @@ export default function Nav() {
         </a>
 
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-1 text-[14px] font-medium">
+          <ul
+            ref={listRef}
+            className="nav-list relative flex items-center gap-1 text-[14px] font-medium"
+            onMouseLeave={() => listRef.current?.removeAttribute('data-hover')}
+          >
+            <li aria-hidden="true" className="nav-pill" />
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className="rounded-full px-4 py-2 text-ink-2 transition-colors duration-300 hover:bg-ink/[0.04] hover:text-ink"
+                  onMouseEnter={movePill}
+                  onFocus={movePill}
+                  onBlur={() => listRef.current?.removeAttribute('data-hover')}
+                  className="nav-link relative block rounded-full px-4 py-2 text-ink-2 transition-colors duration-300 hover:text-ink focus-visible:text-ink"
                 >
-                  {link.label}
+                  <span className="sr-only">{link.label}</span>
+                  <span className="nav-roll" aria-hidden="true">
+                    {link.label.split('').map((ch, i) => (
+                      <span key={i} style={{ '--i': i } as CSSProperties}>
+                        {ch}
+                      </span>
+                    ))}
+                  </span>
                 </a>
               </li>
             ))}
@@ -74,13 +103,13 @@ export default function Nav() {
         </nav>
 
         <div className="flex items-center gap-1.5">
-          <Button href="#pricing" size="sm" variant="dark" className="hidden sm:inline-flex">
+          <Button href="#pricing" size="sm" variant="dark" className="btn-shine hidden sm:inline-flex">
             Start free trial
           </Button>
           <button
             ref={toggleRef}
             type="button"
-            className="grid size-10 place-items-center rounded-full text-ink transition-colors hover:bg-ink/[0.05] lg:hidden"
+            className="grid size-10 place-items-center rounded-full text-ink transition-[background-color,scale] duration-300 hover:bg-ink/[0.06] active:scale-90 lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((value) => !value)}

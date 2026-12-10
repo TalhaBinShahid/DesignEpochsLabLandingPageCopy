@@ -2,6 +2,7 @@ import Bento from './landing/Bento'
 import Closing from './landing/Closing'
 import Footer from './landing/Footer'
 import Hero from './landing/Hero'
+import Loader from './landing/Loader'
 import Marquee from './landing/Marquee'
 import Nav from './landing/Nav'
 import Pricing from './landing/Pricing'
@@ -15,6 +16,7 @@ export default function App() {
 
   return (
     <>
+      <Loader />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
