@@ -1,15 +1,30 @@
-import { ArrowClockwise, CaretRight, CheckCircle, Cloud, PencilSimple, SidebarSimple, Sparkle, Stop, WarningCircle } from '@phosphor-icons/react'
+import {
+  ArrowClockwise,
+  ArrowUpRight,
+  CaretDown,
+  CaretRight,
+  Check,
+  CheckCircle,
+  Cloud,
+  PencilSimple,
+  SidebarSimple,
+  Sparkle,
+  Stop,
+  WarningCircle,
+} from '@phosphor-icons/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { LogoMark } from '../landing/Logo'
 import { PROJECT, STAGES } from './data'
 import { IconButton, Spinner } from './ui'
-import type { RunStatus } from './useRun'
+import { jumpToStage } from './Notebook'
+import type { RunStatus, StageState } from './useRun'
 
 type Props = {
   name: string
   onRename: (name: string) => void
   status: RunStatus
   current: number
+  states: StageState[]
   left: boolean
   right: boolean
   onToggleLeft: () => void
@@ -84,9 +99,6 @@ function StatusPill({ status, current }: { status: RunStatus; current: number })
         <span>
           Running<span className="hidden sm:inline"> · {stage.short}</span>
         </span>
-        <span className="ps-pill-track hidden sm:block" aria-hidden="true">
-          <span style={{ transform: `scaleX(${(current + 0.5) / STAGES.length})` }} />
-        </span>
       </span>
     )
   }
@@ -104,57 +116,157 @@ function StatusPill({ status, current }: { status: RunStatus; current: number })
   )
 }
 
+function PipelineProgress({ states, status }: { states: StageState[]; status: RunStatus }) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const done = states.filter((s) => s === 'done').length
+  const running = status === 'running'
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-label={`Pipeline progress, ${done} of ${STAGES.length} stages done`}
+        className="tb-progress group"
+        data-open={open || undefined}
+      >
+        <span className="flex items-center gap-1" aria-hidden="true">
+          {states.map((st, i) => (
+            <span key={i} className="ag-seg tb-seg" data-state={st} style={{ '--i': i } as CSSProperties} />
+          ))}
+        </span>
+        <span className="hidden font-mono text-[11.5px] text-ink-3 tabular-nums xl:inline">
+          <span className="text-ink">{done}</span>/{STAGES.length} stages
+        </span>
+        <CaretDown size={11} weight="bold" className={`text-ink-3 transition-transform duration-500 ease-expo ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      <div className="tb-pop" data-open={open} inert={!open} role="dialog" aria-label="Pipeline stages">
+        <div className="flex items-baseline justify-between gap-3 px-2 pt-1 pb-2">
+          <p className="font-display text-[14.5px] font-medium tracking-[-0.01em]">Pipeline</p>
+          <p className="font-mono text-[11px] text-ink-3">
+            {running ? 'Started just now' : status === 'stopped' ? 'Stopped by you' : `Finished ${PROJECT.finished} · ${PROJECT.total}`}
+          </p>
+        </div>
+        <ol className="ag-steps">
+          {STAGES.map((s, i) => {
+            const st = states[i]
+            return (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    jumpToStage(i)
+                    setOpen(false)
+                  }}
+                  className="ag-step group/step"
+                  data-state={st}
+                >
+                  <span className="ag-dot">
+                    {st === 'done' ? (
+                      <Check size={11} weight="bold" />
+                    ) : st === 'running' ? (
+                      <Spinner />
+                    ) : st === 'stopped' ? (
+                      <WarningCircle size={12} weight="fill" />
+                    ) : (
+                      <span className="font-mono text-[9.5px]">{i + 1}</span>
+                    )}
+                  </span>
+                  <span className="text-[13.5px] font-medium text-ink">{s.title}</span>
+                  <span className="font-mono text-[11px] text-ink-3">
+                    {st === 'done' ? (status === 'completed' ? s.duration : 'done') : st}
+                  </span>
+                  <ArrowUpRight
+                    size={13}
+                    className="ml-auto text-ink-3 opacity-0 transition-[opacity,translate] duration-300 group-hover/step:translate-x-0.5 group-hover/step:opacity-100"
+                  />
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+    </div>
+  )
+}
+
 export default function TopBar(props: Props) {
-  const { name, onRename, status, current, left, right, onToggleLeft, onToggleRight, onRun, onStop } = props
+  const { name, onRename, status, current, states, left, right, onToggleLeft, onToggleRight, onRun, onStop } = props
   const running = status === 'running'
 
   return (
-    <header className="ps-enter flex h-14 shrink-0 items-center gap-2 px-3 md:gap-3 md:px-4" style={{ '--d': '0ms' } as CSSProperties}>
-      <a href="/" className="ps-logo tip grid size-9 shrink-0 place-items-center rounded-xl text-ink" data-tip="EpochsLab home" data-side="start">
-        <LogoMark size={24} />
-      </a>
-
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-0.5 text-[14px]">
-        <a href="#projects" className="hidden rounded-lg px-1.5 py-1 text-ink-3 transition-colors hover:text-ink sm:block">
-          Projects
+    <header
+      className="ps-enter grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 md:px-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+      style={{ '--d': '0ms' } as CSSProperties}
+    >
+      {/* Left: files toggle sits on the side of the panel it controls */}
+      <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
+        <a href="/" className="ps-logo tip grid size-9 shrink-0 place-items-center rounded-xl text-ink" data-tip="EpochsLab home" data-side="start">
+          <LogoMark size={24} />
         </a>
-        <CaretRight size={12} className="hidden shrink-0 text-ink-3/70 sm:block" aria-hidden="true" />
-        <ProjectName name={name} onRename={onRename} />
-      </nav>
+        <IconButton label={left ? 'Hide files' : 'Show files'} kbd="[" active={left} onClick={onToggleLeft} data-side="start">
+          <SidebarSimple size={18} />
+        </IconButton>
+        <span className="mx-0.5 hidden h-5 w-px shrink-0 bg-line sm:block" aria-hidden="true" />
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-0.5 text-[14px]">
+          <a href="#projects" className="hidden rounded-lg px-1.5 py-1 text-ink-3 transition-colors hover:text-ink sm:block">
+            Projects
+          </a>
+          <CaretRight size={12} className="hidden shrink-0 text-ink-3/70 sm:block" aria-hidden="true" />
+          <ProjectName name={name} onRename={onRename} />
+        </nav>
+        <span aria-live="polite" className="shrink-0">
+          <StatusPill status={status} current={current} />
+        </span>
+      </div>
 
-      <span aria-live="polite" className="shrink-0">
-        <StatusPill status={status} current={current} />
-      </span>
+      {/* Centre: pipeline progress */}
+      <div className="hidden lg:block">
+        <PipelineProgress states={states} status={status} />
+      </div>
 
-      <span className="hidden truncate font-mono text-[11.5px] text-ink-3 xl:block">
-        {running ? 'Started just now' : `Finished ${PROJECT.finished} · ${PROJECT.total}`}
-      </span>
-
-      <div className="ml-auto flex shrink-0 items-center gap-1">
-        <span className="mr-1.5 hidden items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[12.5px] font-medium text-ink-2 ring-1 ring-line md:flex">
+      {/* Right: run controls, then the agent toggle on the agent's side */}
+      <div className="flex shrink-0 items-center justify-end gap-1">
+        <span className="mr-1.5 hidden items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[12.5px] font-medium text-ink-2 ring-1 ring-line xl:flex">
           <Cloud size={14} weight="duotone" className="text-accent" />
           {PROJECT.compute}
           <span className={`size-1.5 rounded-full ${running ? 'bg-accent' : 'bg-ink-3/50'}`} aria-hidden="true" />
           <span className="sr-only">{running ? 'busy' : 'idle'}</span>
         </span>
-        <IconButton label={left ? 'Hide files' : 'Show files'} kbd="[" active={left} onClick={onToggleLeft}>
-          <SidebarSimple size={18} />
-        </IconButton>
-        <IconButton label={right ? 'Hide agent' : 'Show agent'} kbd="]" active={right} onClick={onToggleRight}>
-          <SidebarSimple size={18} className="-scale-x-100" />
-        </IconButton>
         {running ? (
-          <button type="button" onClick={onStop} className="ps-btn ps-btn-light ml-1.5">
+          <button type="button" onClick={onStop} className="ps-btn ps-btn-light">
             <Stop size={15} weight="fill" className="text-[#e5484d]" />
             <span>Stop</span>
           </button>
         ) : (
-          <button type="button" onClick={onRun} className="ps-btn ps-btn-primary ps-run ml-1.5">
+          <button type="button" onClick={onRun} className="ps-btn ps-btn-primary ps-run">
             <ArrowClockwise size={16} weight="bold" className="ps-run-icon" />
             <span>Run again</span>
             <Sparkle size={10} weight="fill" className="ps-run-spark" aria-hidden="true" />
           </button>
         )}
+        <span className="mx-1 hidden h-5 w-px shrink-0 bg-line sm:block" aria-hidden="true" />
+        <IconButton label={right ? 'Hide agent' : 'Show agent'} kbd="]" active={right} onClick={onToggleRight}>
+          <SidebarSimple size={18} className="-scale-x-100" />
+        </IconButton>
       </div>
     </header>
   )

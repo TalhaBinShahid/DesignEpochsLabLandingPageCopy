@@ -2,75 +2,19 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpRight,
-  CaretDown,
   Check,
   CheckCircle,
   FileZip,
   Package,
   SealCheck,
   Sparkle,
-  WarningCircle,
 } from '@phosphor-icons/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { LogoMark } from '../landing/Logo'
-import { BUNDLE, STAGES, SUGGESTIONS, type ThreadItem } from './data'
+import { BUNDLE, SUGGESTIONS, type ThreadItem } from './data'
 import { jumpToStage } from './Notebook'
-import { Spinner, useFakeAction } from './ui'
-import type { RunStatus, StageState } from './useRun'
-
-function ProgressCard({ states, status }: { states: StageState[]; status: RunStatus }) {
-  const [open, setOpen] = useState(false)
-  const done = states.filter((s) => s === 'done').length
-  return (
-    <div className="shrink-0 border-b border-line px-4 py-3">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="group flex w-full items-center gap-3 text-left">
-        <span className="font-display text-[14.5px] font-medium tracking-[-0.01em]">Progress</span>
-        <span className="font-mono text-[11.5px] text-ink-3 tabular-nums">
-          {done} of {STAGES.length}
-        </span>
-        <span className="ml-auto flex items-center gap-1" aria-hidden="true">
-          {states.map((s, i) => (
-            <span key={i} className="ag-seg" data-state={s} style={{ '--i': i } as CSSProperties} />
-          ))}
-        </span>
-        <span className="grid size-7 place-items-center rounded-lg text-ink-3 transition-colors group-hover:bg-subtle group-hover:text-ink">
-          <CaretDown size={13} weight="bold" className={`transition-transform duration-500 ease-expo ${open ? 'rotate-180' : ''}`} />
-        </span>
-      </button>
-      <div className="nb-collapse" data-open={open}>
-        <div className="min-h-0 overflow-hidden">
-          <ol className="ag-steps pt-3 pb-1">
-            {STAGES.map((s, i) => {
-              const st = states[i]
-              return (
-                <li key={s.id}>
-                  <button type="button" onClick={() => jumpToStage(i)} className="ag-step group/step" data-state={st}>
-                    <span className="ag-dot">
-                      {st === 'done' ? (
-                        <Check size={11} weight="bold" />
-                      ) : st === 'running' ? (
-                        <Spinner />
-                      ) : st === 'stopped' ? (
-                        <WarningCircle size={12} weight="fill" />
-                      ) : (
-                        <span className="font-mono text-[9.5px]">{i + 1}</span>
-                      )}
-                    </span>
-                    <span className="text-[13.5px] font-medium text-ink">{s.title}</span>
-                    <span className="font-mono text-[11px] text-ink-3">
-                      {st === 'done' ? (status === 'completed' ? s.duration : 'done') : st === 'running' ? 'running' : st === 'stopped' ? 'stopped' : 'queued'}
-                    </span>
-                    <ArrowUpRight size={13} className="ml-auto text-ink-3 opacity-0 transition-[opacity,translate] duration-300 group-hover/step:translate-x-0.5 group-hover/step:opacity-100" />
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
-        </div>
-      </div>
-    </div>
-  )
-}
+import { useFakeAction } from './ui'
+import type { RunStatus } from './useRun'
 
 function BundleCard({ time }: { time: string }) {
   const [state, run] = useFakeAction(1300, 2200)
@@ -238,12 +182,11 @@ function ThreadView({ item }: { item: ThreadItem }) {
 
 type Props = {
   thread: ThreadItem[]
-  states: StageState[]
   status: RunStatus
   onSend: (text: string) => void
 }
 
-export default function AgentPanel({ thread, states, status, onSend }: Props) {
+export default function AgentPanel({ thread, status, onSend }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const areaRef = useRef<HTMLTextAreaElement>(null)
   const [value, setValue] = useState('')
@@ -291,8 +234,6 @@ export default function AgentPanel({ thread, states, status, onSend }: Props) {
           Live
         </span>
       </div>
-
-      <ProgressCard states={states} status={status} />
 
       <div ref={scrollRef} className="ps-scroll flex-1 overflow-y-auto px-4 py-5" aria-live="polite">
         <div className="space-y-4">

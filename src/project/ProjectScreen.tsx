@@ -107,6 +107,7 @@ export default function ProjectScreen() {
         onRename={setName}
         status={run.status}
         current={run.current}
+        states={run.states}
         left={left}
         right={right}
         onToggleLeft={toggleLeft}
@@ -138,7 +139,7 @@ export default function ProjectScreen() {
 
         <aside className="ps-side ps-right ps-enter" data-open={right} inert={!right} aria-label="Agent" style={{ '--d': '180ms' } as CSSProperties}>
           <div className="ps-side-inner">
-            <AgentPanel thread={thread} states={run.states} status={run.status} onSend={onSend} />
+            <AgentPanel thread={thread} status={run.status} onSend={onSend} />
           </div>
         </aside>
 
