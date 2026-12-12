@@ -17,12 +17,17 @@ import type { RunStatus, StageState } from './useRun'
 
 export const SCROLL_ID = 'nb-scroll'
 
-export function jumpToStage(index: number) {
+function jumpTo(id: string) {
   const scroller = document.getElementById(SCROLL_ID)
-  const target = document.getElementById(`stage-${index}`)
+  const target = document.getElementById(id)
   if (!scroller || !target) return
-  scroller.scrollTo({ top: target.offsetTop - 20, behavior: 'smooth' })
+  // offsetTop of nested headings is relative to the stage section, so measure against the scroller instead.
+  const top = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop
+  scroller.scrollTo({ top: top - 20, behavior: 'smooth' })
 }
+
+export const jumpToStage = (index: number) => jumpTo(`stage-${index}`)
+export const jumpToSection = (stage: number, section: number) => jumpTo(`sec-${stage}-${section}`)
 
 function StageIcon({ state, index }: { state: StageState; index: number }) {
   if (state === 'running') return <Spinner />
@@ -143,9 +148,10 @@ type Props = {
   logs: LogLine[]
   logsOpen: boolean
   onToggleLogs: () => void
+  onActive?: (index: number) => void
 }
 
-export default function Notebook({ states, status, current, logs, logsOpen, onToggleLogs }: Props) {
+export default function Notebook({ states, status, current, logs, logsOpen, onToggleLogs, onActive }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
   const [signal, setSignal] = useState<OutputSignal>({ open: true, v: 0 })
@@ -195,6 +201,10 @@ export default function Notebook({ states, status, current, logs, logsOpen, onTo
     }
   }, [])
 
+  useEffect(() => {
+    onActive?.(active)
+  }, [active, onActive])
+
   // While a run is live, follow the stage that's executing.
   useEffect(() => {
     if (status === 'running' && current < STAGES.length) jumpToStage(current)
@@ -236,7 +246,7 @@ export default function Notebook({ states, status, current, logs, logsOpen, onTo
         className="ps-scroll relative flex-1 overflow-y-auto transition-[padding] duration-500 ease-expo"
         style={{ paddingBottom: logsOpen ? 280 : 0 }}
       >
-        <div className="mx-auto max-w-[880px] px-5 pt-8 pb-16 md:px-10 md:pt-10">
+        <div className="mx-auto max-w-[1320px] px-5 pt-8 pb-16 md:px-10 md:pt-10">
           {STAGES.map((stage, si) => {
             const state = states[si]
             return (
@@ -266,9 +276,9 @@ export default function Notebook({ states, status, current, logs, logsOpen, onTo
                   <p className="mt-2.5 max-w-[60ch] text-[15px] leading-[1.6] text-ink-2">{stage.text}</p>
                 </div>
 
-                {stage.sections.map((sec) => (
+                {stage.sections.map((sec, k) => (
                   <Fragment key={sec.heading}>
-                    <div className="nb-reveal mt-9">
+                    <div id={`sec-${si}-${k}`} className="nb-reveal mt-9">
                       <h3 className="font-display text-[18px] font-medium tracking-[-0.02em]">{sec.heading}</h3>
                       {sec.text && <p className="mt-1.5 text-[14.5px] leading-[1.55] text-ink-2">{sec.text}</p>}
                     </div>

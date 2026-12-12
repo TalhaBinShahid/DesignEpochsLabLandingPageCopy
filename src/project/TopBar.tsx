@@ -7,15 +7,13 @@ import {
   CheckCircle,
   Cloud,
   PencilSimple,
-  SidebarSimple,
-  Sparkle,
   Stop,
   WarningCircle,
 } from '@phosphor-icons/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { LogoMark } from '../landing/Logo'
 import { PROJECT, STAGES } from './data'
-import { IconButton, Spinner } from './ui'
+import { Spinner } from './ui'
 import { jumpToStage } from './Notebook'
 import type { RunStatus, StageState } from './useRun'
 
@@ -25,10 +23,6 @@ type Props = {
   status: RunStatus
   current: number
   states: StageState[]
-  left: boolean
-  right: boolean
-  onToggleLeft: () => void
-  onToggleRight: () => void
   onRun: () => void
   onStop: () => void
 }
@@ -209,22 +203,19 @@ function PipelineProgress({ states, status }: { states: StageState[]; status: Ru
 }
 
 export default function TopBar(props: Props) {
-  const { name, onRename, status, current, states, left, right, onToggleLeft, onToggleRight, onRun, onStop } = props
+  const { name, onRename, status, current, states, onRun, onStop } = props
   const running = status === 'running'
 
   return (
     <header
-      className="ps-enter grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 md:px-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+      className="ps-enter grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
       style={{ '--d': '0ms' } as CSSProperties}
     >
-      {/* Left: files toggle sits on the side of the panel it controls */}
+      {/* Left: identity and status */}
       <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
         <a href="/" className="ps-logo tip grid size-9 shrink-0 place-items-center rounded-xl text-ink" data-tip="EpochsLab home" data-side="start">
           <LogoMark size={24} />
         </a>
-        <IconButton label={left ? 'Hide files' : 'Show files'} kbd="[" active={left} onClick={onToggleLeft} data-side="start">
-          <SidebarSimple size={18} />
-        </IconButton>
         <span className="mx-0.5 hidden h-5 w-px shrink-0 bg-line sm:block" aria-hidden="true" />
         <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-0.5 text-[14px]">
           <a href="#projects" className="hidden rounded-lg px-1.5 py-1 text-ink-3 transition-colors hover:text-ink sm:block">
@@ -243,7 +234,7 @@ export default function TopBar(props: Props) {
         <PipelineProgress states={states} status={status} />
       </div>
 
-      {/* Right: run controls, then the agent toggle on the agent's side */}
+      {/* Right: compute and run controls */}
       <div className="flex shrink-0 items-center justify-end gap-1">
         <span className="mr-1.5 hidden items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[12.5px] font-medium text-ink-2 ring-1 ring-line xl:flex">
           <Cloud size={14} weight="duotone" className="text-accent" />
@@ -257,16 +248,21 @@ export default function TopBar(props: Props) {
             <span>Stop</span>
           </button>
         ) : (
-          <button type="button" onClick={onRun} className="ps-btn ps-btn-primary ps-run">
-            <ArrowClockwise size={16} weight="bold" className="ps-run-icon" />
+          <button
+            type="button"
+            onClick={onRun}
+            onMouseEnter={(e) => e.currentTarget.classList.add('is-turning')}
+            className="ps-btn ps-btn-primary ps-run"
+          >
+            <ArrowClockwise
+              size={16}
+              weight="bold"
+              className="ps-run-icon"
+              onAnimationEnd={(e) => e.currentTarget.closest('.ps-run')?.classList.remove('is-turning')}
+            />
             <span>Run again</span>
-            <Sparkle size={10} weight="fill" className="ps-run-spark" aria-hidden="true" />
           </button>
         )}
-        <span className="mx-1 hidden h-5 w-px shrink-0 bg-line sm:block" aria-hidden="true" />
-        <IconButton label={right ? 'Hide agent' : 'Show agent'} kbd="]" active={right} onClick={onToggleRight}>
-          <SidebarSimple size={18} className="-scale-x-100" />
-        </IconButton>
       </div>
     </header>
   )

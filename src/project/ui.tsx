@@ -1,4 +1,4 @@
-import { ArrowDown, Check } from '@phosphor-icons/react'
+import { ArrowDown, Check, SidebarSimple } from '@phosphor-icons/react'
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 
 type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -90,4 +90,13 @@ export function nowTime() {
 
 export function nowStamp() {
   return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+}
+
+/** Collapse control used in side panel headers; the icon mirrors to match the panel's side. */
+export function CollapseButton({ side, onClick }: { side: 'left' | 'right'; onClick: () => void }) {
+  return (
+    <IconButton label="Collapse panel" kbd={side === 'left' ? '[' : ']'} onClick={onClick} className="ps-collapse" data-side-panel={side}>
+      <SidebarSimple size={17} className={side === 'right' ? '-scale-x-100' : ''} />
+    </IconButton>
+  )
 }

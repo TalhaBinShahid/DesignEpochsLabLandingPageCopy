@@ -13,7 +13,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { LogoMark } from '../landing/Logo'
 import { BUNDLE, SUGGESTIONS, type ThreadItem } from './data'
 import { jumpToStage } from './Notebook'
-import { useFakeAction } from './ui'
+import { CollapseButton, useFakeAction } from './ui'
 import type { RunStatus } from './useRun'
 
 function BundleCard({ time }: { time: string }) {
@@ -184,9 +184,10 @@ type Props = {
   thread: ThreadItem[]
   status: RunStatus
   onSend: (text: string) => void
+  onCollapse: () => void
 }
 
-export default function AgentPanel({ thread, status, onSend }: Props) {
+export default function AgentPanel({ thread, status, onSend, onCollapse }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const areaRef = useRef<HTMLTextAreaElement>(null)
   const [value, setValue] = useState('')
@@ -219,7 +220,7 @@ export default function AgentPanel({ thread, status, onSend }: Props) {
 
   return (
     <section className="ps-card flex h-full flex-col overflow-hidden" aria-label="Agent">
-      <div className="flex h-[60px] shrink-0 items-center gap-3 border-b border-line px-4">
+      <div className="flex h-[60px] shrink-0 items-center gap-3 border-b border-line pr-2 pl-4">
         <span className="ag-avatar" data-running={running} aria-hidden="true">
           <LogoMark size={20} />
         </span>
@@ -233,6 +234,7 @@ export default function AgentPanel({ thread, status, onSend }: Props) {
           </span>
           Live
         </span>
+        <CollapseButton side="right" onClick={onCollapse} />
       </div>
 
       <div ref={scrollRef} className="ps-scroll flex-1 overflow-y-auto px-4 py-5" aria-live="polite">

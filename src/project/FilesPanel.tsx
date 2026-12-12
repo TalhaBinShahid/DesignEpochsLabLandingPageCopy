@@ -1,7 +1,7 @@
 import { CheckCircle, Cube, Database, FileCsv, FolderDashed, Package, Plus, Stack, UploadSimple, WarningCircle } from '@phosphor-icons/react'
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react'
 import { ARTIFACTS, DATASET, PROJECT } from './data'
-import { DownloadIcon, IconButton } from './ui'
+import { CollapseButton, DownloadIcon, IconButton } from './ui'
 
 type DatasetState = { phase: 'cleared' | 'uploading' | 'ready'; name: string; progress: number }
 
@@ -68,7 +68,7 @@ function DatasetCard({ data, onPick }: { data: DatasetState; onPick: () => void 
   )
 }
 
-export default function FilesPanel({ running }: { running: boolean }) {
+export default function FilesPanel({ running, onCollapse }: { running: boolean; onCollapse: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const [dataset, setDataset] = useState<DatasetState>({ phase: 'cleared', name: DATASET.name, progress: 0 })
@@ -109,10 +109,13 @@ export default function FilesPanel({ running }: { running: boolean }) {
       onDrop={onDrop}
     >
       <div className="flex h-[52px] shrink-0 items-center justify-between border-b border-line pr-2 pl-4">
-        <h2 className="font-display text-[15px] font-medium tracking-[-0.015em]">Project files</h2>
-        <IconButton label="Upload a file" onClick={() => inputRef.current?.click()}>
-          <Plus size={16} />
-        </IconButton>
+        <h2 className="font-display text-[15px] font-medium tracking-[-0.015em]">Files</h2>
+        <div className="flex items-center gap-0.5">
+          <IconButton label="Upload a file" onClick={() => inputRef.current?.click()}>
+            <Plus size={16} />
+          </IconButton>
+          <CollapseButton side="left" onClick={onCollapse} />
+        </div>
         <input
           ref={inputRef}
           type="file"
